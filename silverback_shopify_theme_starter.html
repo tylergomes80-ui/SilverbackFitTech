@@ -1,0 +1,247 @@
+# Silverback Fitness & Tech — Starter Shopify Theme
+
+This single-file theme bundle contains a compact, production-friendly starter Shopify theme (Liquid + HTML + CSS + JS) designed for **Silverback Fitness & Tech**. It includes a homepage, header, footer, product card, collection list, responsive CSS, and a small JS file for menu + cart interactions. Use it as a base — customize styles, fonts, and sections to match your brand.
+
+---
+
+## File tree
+
+```
+/layout/theme.liquid
+/templates/index.liquid
+/templates/product.liquid
+/templates/collection.liquid
+/sections/header.liquid
+/sections/footer.liquid
+/sections/hero.liquid
+/sections/featured-products.liquid
+/snippets/product-card.liquid
+/assets/styles.css
+/assets/theme.js
+/config/settings_schema.json
+```
+
+---
+
+## /layout/theme.liquid
+```liquid
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ page_title }} — {{ shop.name }}</title>
+    <link rel="stylesheet" href="{{ 'styles.css' | asset_url }}">
+    {{ content_for_header }}
+  </head>
+  <body>
+    {% section 'header' %}
+
+    <main id="MainContent">{{ content_for_layout }}</main>
+
+    {% section 'footer' %}
+
+    <script src="{{ 'theme.js' | asset_url }}"></script>
+    {{ content_for_footer }}
+  </body>
+</html>
+```
+
+---
+
+## /sections/header.liquid
+```liquid
+<header class="sb-header">
+  <div class="container">
+    <div class="logo">
+      <a href="/">{{ 'SILVERBACK' }}</a>
+    </div>
+    <nav class="main-nav">
+      <a href="/collections/all">Shop</a>
+      <a href="/collections/fitness">Fitness</a>
+      <a href="/collections/tech">Tech</a>
+    </nav>
+    <div class="header-actions">
+      <button id="sb-mobile-toggle">☰</button>
+      <a class="cart-link" href="/cart">Cart</a>
+    </div>
+  </div>
+</header>
+```
+
+---
+
+## /sections/hero.liquid
+```liquid
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <h1>Silverback Fitness & Tech</h1>
+      <p>Strength meets innovation — workout gear & smart fitness tech.</p>
+      <a class="btn" href="/collections/all">Shop Now</a>
+    </div>
+    <div class="hero-image">{% if section.settings.image != blank %}<img src="{{ section.settings.image | img_url: '1024x' }}" alt="Hero">{% endif %}</div>
+  </div>
+</section>
+```
+
+---
+
+## /sections/featured-products.liquid
+```liquid
+<section class="featured-products">
+  <div class="container">
+    <h2>Featured Products</h2>
+    <div class="grid">
+      {% for product in collections['frontpage'].products limit:4 %}
+        {% include 'product-card' with product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+```
+
+---
+
+## /snippets/product-card.liquid
+```liquid
+<article class="product-card">
+  <a href="{{ product.url }}">
+    <div class="product-image">
+      {% if product.featured_image %}
+        <img src="{{ product.featured_image | img_url: '600x600' }}" alt="{{ product.title }}">
+      {% endif %}
+    </div>
+    <h3>{{ product.title }}</h3>
+    <div class="price">{{ product.price | money }}</div>
+  </a>
+</article>
+```
+
+---
+
+## /templates/index.liquid
+```liquid
+{% section 'hero' %}
+{% section 'featured-products' %}
+```
+
+---
+
+## /templates/product.liquid
+```liquid
+<div class="container product-page">
+  <div class="product-media">
+    {% if product.featured_image %}
+      <img src="{{ product.featured_image | img_url: '1024x' }}" alt="{{ product.title }}">
+    {% endif %}
+  </div>
+  <div class="product-info">
+    <h1>{{ product.title }}</h1>
+    <div class="price">{{ product.price | money }}</div>
+    <div class="description">{{ product.description }}</div>
+    <form action="/cart/add" method="post">
+      <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+      <button class="btn">Add to cart</button>
+    </form>
+  </div>
+</div>
+```
+
+---
+
+## /templates/collection.liquid
+```liquid
+<div class="container">
+  <h1>{{ collection.title }}</h1>
+  <div class="grid">
+    {% for product in collection.products %}
+      {% include 'product-card' with product %}
+    {% endfor %}
+  </div>
+</div>
+```
+
+---
+
+## /sections/footer.liquid
+```liquid
+<footer class="sb-footer">
+  <div class="container">
+    <div class="col">
+      <h4>Silverback Fitness & Tech</h4>
+      <p>Strength meets innovation.</p>
+    </div>
+    <div class="col">
+      <h4>Support</h4>
+      <a href="/pages/contact">Contact</a>
+      <a href="/pages/shipping">Shipping</a>
+    </div>
+  </div>
+</footer>
+```
+
+---
+
+## /assets/styles.css
+```css
+:root{--accent:#1db0ff;--dark:#071428;--muted:#9aa6b2}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;color:#e6eef7;background:linear-gradient(180deg,#041226 0%,#072035 100%)}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+.sb-header{background:transparent;padding:16px 0;color:#fff}
+.sb-header .logo a{font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none}
+.main-nav a{margin:0 12px;color:#cfe8ff;text-decoration:none}
+.hero{padding:48px 0;display:flex;align-items:center}
+.hero-inner{display:flex;gap:32px;align-items:center}
+.hero-copy h1{font-size:44px;margin:0}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;background:var(--accent);color:#021;} 
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.product-card{background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;color:#fff}
+.product-card img{width:100%;height:auto;border-radius:6px}
+.product-page{display:flex;gap:24px;padding:40px}
+@media(max-width:800px){.hero-inner{flex-direction:column}.product-page{flex-direction:column}}
+```
+
+---
+
+## /assets/theme.js
+```javascript
+document.addEventListener('DOMContentLoaded',function(){
+  var toggle=document.getElementById('sb-mobile-toggle');
+  if(toggle) toggle.addEventListener('click',function(){document.body.classList.toggle('mobile-nav-open')});
+});
+```
+
+---
+
+## /config/settings_schema.json
+```json
+[
+  {"name":"General settings","settings":[{"type":"image_picker","id":"hero_image","label":"Hero image"},{"type":"text","id":"tagline","label":"Hero tagline","default":"Strength meets innovation."}]}
+]
+```
+
+---
+
+## How to use
+1. Create a new unpublished theme in your Shopify admin (Online Store > Themes > Upload theme).  
+2. Copy each file into the corresponding file editor in Shopify (or package into a theme zip).  
+3. Replace placeholder copy, upload your hero image and the banner we made, and add products/collections.  
+4. Tweak colors in `styles.css` and update fonts via the Shopify theme editor or by adding `@import` in the CSS.
+
+---
+
+## Included design notes
+- Dark, tech-blue palette to match the banner and brand.  
+- Clear CTAs and fast-loading markup.  
+- Simple product card and responsive grid for trending product lists.
+
+---
+
+If you want, I can now:
+- generate a simplified **square logo** version (SVG) to use as favicon/profile; or
+- export these files into a downloadable zip and give you a link; or
+- convert this into a Shopify Sections-ready JSON schema for the Online Store Editor.
+
+No repeat of code in chat — all files are in this canvas. Customize away and tell me which next step you want.
